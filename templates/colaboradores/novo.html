@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Novo Colaborador</h2>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-12">
+                    <h5>Dados do Colaborador</h5>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Nome</label>
+                    {{ form.nome }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Cargo</label>
+                    {{ form.cargo }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Data de admissão</label>
+                    {{ form.data_admissao }}
+                </div>
+
+                <div class="col-12 mt-3">
+                    <h5>Dados de Acesso</h5>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Usuário</label>
+                    {{ form.username }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Senha</label>
+                    {{ form.password1 }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Confirmar senha</label>
+                    {{ form.password2 }}
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success">Cadastrar</button>
+                    <a href="{% url 'lista_colaboradores' %}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Nova Solicitação - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Nova Solicitação</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post" id="formSolicitacao">
+                {% csrf_token %}
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Tipo de Solicitação</label>
+                        <select name="tipo" id="tipo" class="form-select" required onchange="toggleFields()">
+                            <option value="">Selecione...</option>
+                            <option value="treinamento">Treinamento</option>
+                            <option value="exame">Exame/Certificação</option>
+                            <option value="epi">EPI</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Colaborador</label>
+                        <input type="text" class="form-control" value="{{ colaborador_logado.nome }} - {{ colaborador_logado.cargo }}" disabled>
+                        <small class="text-muted">Solicitação será criada para você</small>
+                    </div>
+                    
+                    <!-- Campos específicos: Treinamento -->
+                    <div id="campos_treinamento" class="col-12" style="display:none;">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Nome do Treinamento</label>
+                                <input type="text" name="nome_treinamento" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Data de Realização</label>
+                                <input type="date" name="data_realizacao_treinamento" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos específicos: Exame -->
+                    <div id="campos_exame" class="col-12" style="display:none;">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tipo de Exame</label>
+                                <input type="text" name="tipo_exame" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Data de Realização</label>
+                                <input type="date" name="data_realizacao_exame" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Data de Vencimento</label>
+                                <input type="date" name="data_vencimento_exame" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos específicos: EPI -->
+                    <div id="campos_epi" class="col-12" style="display:none;">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nome do EPI</label>
+                                <input type="text" name="nome_epi" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Data de Entrega</label>
+                                <input type="date" name="data_entrega_epi" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Validade</label>
+                                <input type="date" name="validade_epi" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <label class="form-label">Observações</label>
+                        <textarea name="observacoes" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Enviar Solicitação</button>
+                        <a href="{% url 'minhas_solicitacoes' %}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFields() {
+    const tipo = document.getElementById('tipo').value;
+    document.getElementById('campos_treinamento').style.display = tipo === 'treinamento' ? 'block' : 'none';
+    document.getElementById('campos_exame').style.display = tipo === 'exame' ? 'block' : 'none';
+    document.getElementById('campos_epi').style.display = tipo === 'epi' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+            <p class="text-muted">Visão geral do sistema</p>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <a href="{% url 'lista_colaboradores' %}" class="text-decoration-none">
+            <div class="card bg-primary text-white card-link-hover">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people-fill me-2"></i>{% if is_staff %}Colaboradores{% else %}Meu Perfil{% endif %}</h5>
+                    <h2 class="mb-0">{{ total_colaboradores }}</h2>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'lista_documentos' %}" class="text-decoration-none">
+            <div class="card bg-danger text-white card-link-hover">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-file-earmark-x me-2"></i>Docs Vencidos</h5>
+                    <h2 class="mb-0">{{ documentos_vencidos }}</h2>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'lista_treinamentos' %}" class="text-decoration-none">
+            <div class="card bg-warning text-dark card-link-hover">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-hourglass-split me-2"></i>Treinamentos Pendentes</h5>
+                    <h2 class="mb-0">{{ treinamentos_pendentes }}</h2>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'lista_epis' %}" class="text-decoration-none">
+            <div class="card bg-info text-white card-link-hover">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-shield-exclamation me-2"></i>EPIs a Vencer</h5>
+                    <h2 class="mb-0">{{ epis_vencer }}</h2>
+                </div>
+            </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Documentos Recentes -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Documentos Recentes</h5>
+        </div>
+        <div class="card-body">
+            {% if documentos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Colaborador</th>
+                                <th>Data Emissão</th>
+                                <th>Vencimento</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documentos|slice:":10" %}
+                            <tr>
+                                <td>{{ doc.tipo }}</td>
+                                <td>{{ doc.colaborador.nome }}</td>
+                                <td>{{ doc.data_emissao|date:"d/m/Y"|default:"-" }}</td>
+                                <td>{{ doc.data_vencimento|date:"d/m/Y"|default:"-" }}</td>
+                                <td>
+                                    {% if doc.arquivo_url %}
+                                        <button type="button" class="btn btn-sm btn-primary" onclick="openPreview('{{ doc.arquivo_url }}', '{{ doc.tipo|escapejs }}')">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </button>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted text-center py-3">Nenhum documento cadastrado</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Preview -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalTitle">Visualizar Documento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body text-center" style="min-height: 500px;">
+                <img id="previewImage" src="" alt="Preview" class="img-fluid" style="max-height: 600px; display: none;">
+                <iframe id="previewIframe" src="" style="width: 100%; height: 600px; border: none; display: none;"></iframe>
+                <div id="previewLoading" class="py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a id="downloadBtn" href="" target="_blank" class="btn btn-success" download>
+                    <i class="bi bi-download me-2"></i>Baixar/Abrir em Nova Aba
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// hover effect for linked cards
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card-link-hover');
+    cards.forEach(c => {
+        c.style.transition = 'transform .08s ease-in-out, box-shadow .08s ease-in-out';
+        c.addEventListener('mouseenter', () => {
+            c.style.transform = 'translateY(-2px)';
+            c.style.boxShadow = '0 0.5rem 1rem rgba(0,0,0,.15)';
+        });
+        c.addEventListener('mouseleave', () => {
+            c.style.transform = 'none';
+            c.style.boxShadow = 'none';
+        });
+    });
+});
+function openPreview(url, title) {
+    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+    const img = document.getElementById('previewImage');
+    const iframe = document.getElementById('previewIframe');
+    const loading = document.getElementById('previewLoading');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const modalTitle = document.getElementById('previewModalTitle');
+    
+    // Reset
+    img.style.display = 'none';
+    iframe.style.display = 'none';
+    loading.style.display = 'block';
+    
+    modalTitle.textContent = title || 'Visualizar Documento';
+    downloadBtn.href = url;
+    
+    // Detectar tipo de arquivo pela extensão
+    const ext = url.split('.').pop().toLowerCase();
+    const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+    const pdfExts = ['pdf'];
+    
+    if (imageExts.includes(ext) || url.includes('unsplash.com') || url.includes('images')) {
+        img.src = url;
+        img.onload = function() {
+            loading.style.display = 'none';
+            img.style.display = 'block';
+        };
+        img.onerror = function() {
+            loading.style.display = 'none';
+            iframe.src = url;
+            iframe.style.display = 'block';
+        };
+    } else {
+        loading.style.display = 'none';
+        iframe.src = url;
+        iframe.style.display = 'block';
+    }
+    
+    modal.show();
+}
+</script>
+{% endblock %}

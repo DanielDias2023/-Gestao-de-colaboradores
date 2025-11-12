@@ -1,0 +1,229 @@
+/* Gestao Colaboradores - Tema Dark Azul
+   Arquivo gerado para aplicar tema escuro coerente e corrigir erros anteriores.
+*/
+
+:root {
+    /* Cores principais (tema dark azul) */
+    --primary-color: #0b3d91;    /* azul principal */
+    --primary-dark: #071f4a;     /* azul mais escuro */
+    --accent: #00bcd4;
+
+    /* Fundo / superfícies */
+    --background-color: #0b1220; /* fundo geral */
+    --surface-color: #0f1a2b;    /* blocos / cards */
+    --surface-2: #111827;        /* cabeçalhos / linhas */
+
+    /* Texto */
+    --text-color: #e6eef8;       /* texto principal claro */
+    --text-muted: #97a6c2;       /* texto secundário */
+    --text-white: #ffffff;
+
+    /* Dimensões */
+    --header-height: 64px;
+    --border-radius: 10px;
+
+    /* Transições / sombras */
+    --transition-speed: 0.22s;
+    --shadow-sm: 0 6px 12px rgba(2,6,23,0.6);
+    --shadow-md: 0 10px 20px rgba(2,6,23,0.7);
+    --shadow-lg: 0 20px 40px rgba(2,6,23,0.75);
+}
+
+/* Reset básico */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Segoe UI Emoji', Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    /* offset to avoid header overlap (header is fixed) */
+    padding-top: calc(var(--header-height) + 0.5rem);
+}
+
+/* Navbar collapse sidebar em mobile */
+@media (max-width: 991px) {
+    .navbar-collapse {
+        position: fixed;
+        top: var(--header-height);
+        left: -100%;
+        width: 280px;
+        height: calc(100vh - var(--header-height));
+        background-color: rgba(11, 29, 51, 0.98) !important;
+        backdrop-filter: blur(15px);
+        padding: 1.5rem;
+        transition: left 0.3s ease-in-out;
+        z-index: 1029;
+        overflow-y: auto;
+        box-shadow: 2px 0 15px rgba(0, 0, 0, 0.5);
+    }
+    
+    .navbar-collapse.show {
+        left: 0;
+    }
+    
+    .navbar-collapse.collapsing {
+        left: -100%;
+        transition: left 0.3s ease-in-out;
+    }
+    
+    .navbar-nav {
+        flex-direction: column !important;
+        width: 100%;
+    }
+    
+    .nav-item {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .nav-link {
+        padding: 0.75rem 1rem !important;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    
+    .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+    
+    .nav-link.active {
+        background-color: var(--primary-color) !important;
+    }
+    
+    /* Overlay quando menu está aberto */
+    .navbar-collapse.show::before {
+        content: '';
+        position: fixed;
+        top: var(--header-height);
+        left: 280px;
+        width: calc(100vw - 280px);
+        height: calc(100vh - var(--header-height));
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: -1;
+    }
+}
+
+/* Topbar / navbar */
+header.navbar, .navbar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    z-index: 1050;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+    box-shadow: var(--shadow-md);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.navbar .container {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand {
+    color: var(--text-white) !important;
+    font-weight: 600;
+}
+
+/* Navigation links */
+.navbar .nav-link {
+    color: rgba(255,255,255,0.92) !important;
+    margin-right: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    background: rgba(255,255,255,0.06);
+}
+
+/* Container / conteúdo demarcado */
+.page-wrapper, .content-wrapper, main .container {
+    max-width: 1200px;
+    margin: 1.5rem auto;
+    background: var(--surface-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(255,255,255,0.02);
+    padding: 1.5rem 2rem;
+}
+
+/* Se páginas usam .content-wrapper já, aplicamos o tema */
+.content-wrapper {
+    background: var(--surface-color);
+    color: var(--text-color);
+}
+
+/* Cabeçalhos e títulos */
+h1, h2, h3, h4 {
+    color: var(--text-color);
+}
+
+/* Cards */
+.card {
+    background: linear-gradient(180deg, var(--surface-2), rgba(15,26,43,0.9));
+    border: 1px solid rgba(255,255,255,0.03);
+    color: var(--text-color);
+    border-radius: 8px;
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--text-color);
+}
+
+/* Forms */
+.form-control, input, textarea, select {
+    background: rgba(255,255,255,0.02);
+    color: var(--text-color);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 6px;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-dark);
+    color: var(--text-white);
+}
+
+.btn-outline-light {
+    color: var(--text-white);
+    border-color: rgba(255,255,255,0.12);
+}
+
+.btn-primary:hover { background-color: var(--primary-dark); }
+
+/* Footer */
+.footer {
+    background: transparent;
+    color: var(--text-muted);
+    border-top: 1px solid rgba(255,255,255,0.02);
+}
+
+.footer a { color: var(--text-muted); }
+
+/* Utility tweaks */
+.text-muted { color: var(--text-muted) !important; }
+
+/* Responsive */
+@media (max-width: 992px) {
+    .page-wrapper, .content-wrapper { margin: 1rem; padding: 1rem; }
+    body { padding-top: calc(var(--header-height) + 0.25rem); }
+}
+
+/* Small animations */
+.fade-in { animation: fadeIn 0.28s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }

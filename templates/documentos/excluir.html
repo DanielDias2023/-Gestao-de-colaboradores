@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Excluir Documento{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-danger text-white">
+      <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Exclusão</h5>
+    </div>
+    <div class="card-body">
+      <p>Tem certeza que deseja excluir o documento?</p>
+      <ul class="list-unstyled">
+        <li><strong>Título:</strong> {{ documento.titulo }}</li>
+        <li><strong>Tipo:</strong> {{ documento.tipo }}</li>
+        <li><strong>Colaborador:</strong> {{ documento.colaborador.nome }}</li>
+      </ul>
+      <form method="post" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Sim, Excluir</button>
+        <a href="{% url 'lista_documentos' %}" class="btn btn-secondary">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

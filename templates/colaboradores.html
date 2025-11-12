@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Colaboradores - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Colaboradores</h2>
+    {% if user.is_staff or user.is_superuser %}
+      <a class="btn btn-success" href="{% url 'novo_colaborador' %}">Novo Colaborador</a>
+    {% endif %}
+  </div>
+
+  {% if colaboradores %}
+  <table class="table table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Nome</th>
+        <th>Cargo</th>
+        <th>Admissão</th>
+        {% if user.is_staff or user.is_superuser %}<th class="text-end">Ações</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in colaboradores %}
+      <tr>
+        <td>{{ c.nome }}</td>
+        <td>{{ c.cargo }}</td>
+        <td>{{ c.data_admissao }}</td>
+        {% if user.is_staff or user.is_superuser %}
+        <td class="text-end">
+          {% if c.user %}
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'editar_login_colaborador' c.pk %}"><i class="bi bi-person-gear me-1"></i> Credenciais</a>
+          {% else %}
+            <a class="btn btn-sm btn-outline-warning" href="{% url 'editar_login_colaborador' c.pk %}" title="Criar login"><i class="bi bi-person-plus me-1"></i> Definir Login</a>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>Nenhum colaborador cadastrado.</p>
+  {% endif %}
+</div>
+{% endblock %}

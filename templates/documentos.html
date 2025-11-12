@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Documentos - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Documentos</h2>
+    <a class="btn btn-primary" href="{% url 'upload' %}">Enviar Documento</a>
+  </div>
+
+  <table class="table table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Título</th>
+        <th>Tipo</th>
+        <th>Colaborador</th>
+        <th>Emissão</th>
+        <th>Vencimento</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in documentos %}
+      <tr {% if doc.data_vencimento and doc.data_vencimento < hoje %}class="table-danger"{% endif %}>
+        <td>{{ doc.titulo }}</td>
+        <td><span class="badge bg-secondary">{{ doc.tipo }}</span></td>
+        <td>{{ doc.colaborador.nome }}</td>
+        <td>{{ doc.data_emissao|date:"d/m/Y"|default:"-" }}</td>
+        <td>
+          {% if doc.data_vencimento %}
+            {{ doc.data_vencimento|date:"d/m/Y" }}
+            {% if doc.data_vencimento < hoje %}
+              <span class="badge bg-danger ms-1">Vencido</span>
+            {% endif %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>
+          {% if doc.arquivo_url %}
+            <button type="button" class="btn btn-sm btn-primary" onclick="openPreview('{{ doc.arquivo_url }}', '{{ doc.titulo|escapejs }}')">
+              <i class="bi bi-eye me-1"></i>Ver
+            </button>
+          {% else %}
+            <span class="text-muted">-</span>
+          {% endif %}
+          {% if user.is_staff or user.is_superuser or doc.colaborador == user.colaborador %}
+            <a href="{% url 'excluir_documento' doc.id %}" class="btn btn-sm btn-danger ms-1" title="Excluir">
+              <i class="bi bi-trash"></i>
+            </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center">Nenhum documento cadastrado</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal de Preview -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="previewModalTitle">Visualizar Documento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body text-center" style="min-height: 500px;">
+        <img id="previewImage" src="" alt="Preview" class="img-fluid" style="max-height: 600px; display: none;">
+        <iframe id="previewIframe" src="" style="width: 100%; height: 600px; border: none; display: none;"></iframe>
+        <div id="previewLoading" class="py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Carregando...</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a id="downloadBtn" href="" target="_blank" class="btn btn-success">
+          <i class="bi bi-download me-2"></i>Baixar/Abrir em Nova Aba
+        </a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openPreview(url, title) {
+  const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+  const img = document.getElementById('previewImage');
+  const iframe = document.getElementById('previewIframe');
+  const loading = document.getElementById('previewLoading');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const modalTitle = document.getElementById('previewModalTitle');
+  
+  // Reset
+  img.style.display = 'none';
+  iframe.style.display = 'none';
+  loading.style.display = 'block';
+  
+  modalTitle.textContent = title || 'Visualizar Documento';
+  downloadBtn.href = url;
+  
+  // Detectar tipo de arquivo
+  const ext = url.split('.').pop().toLowerCase();
+  const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+  
+  if (imageExts.includes(ext) || url.includes('unsplash.com') || url.includes('images')) {
+    img.src = url;
+    img.onload = function() {
+      loading.style.display = 'none';
+      img.style.display = 'block';
+    };
+    img.onerror = function() {
+      loading.style.display = 'none';
+      iframe.src = url;
+      iframe.style.display = 'block';
+    };
+  } else {
+    loading.style.display = 'none';
+    iframe.src = url;
+    iframe.style.display = 'block';
+  }
+  
+  modal.show();
+}
+</script>
+{% endblock %}

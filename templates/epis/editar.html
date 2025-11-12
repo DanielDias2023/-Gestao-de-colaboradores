@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Editar EPI{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Editar EPI</h2>
+  <form method="post" class="card p-4 shadow-sm">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="row g-3">
+      <div class="col-md-6">{{ form.colaborador.label_tag }}{{ form.colaborador }}</div>
+      <div class="col-md-6">{{ form.nome_epi.label_tag }}{{ form.nome_epi }}</div>
+      <div class="col-md-6">{{ form.data_entrega.label_tag }}{{ form.data_entrega }}</div>
+      <div class="col-md-6">{{ form.validade.label_tag }}{{ form.validade }}</div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Salvar</button>
+      <a href="{% url 'lista_epis' %}" class="btn btn-secondary">Voltar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

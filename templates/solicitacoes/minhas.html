@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Minhas Solicitações - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Minhas Solicitações</h2>
+        <a href="{% url 'nova_solicitacao' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Nova Solicitação
+        </a>
+    </div>
+    
+    {% if solicitacoes %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Colaborador</th>
+                    <th>Status</th>
+                    <th>Resposta</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in solicitacoes %}
+                <tr>
+                    <td>{{ s.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                    <td><span class="badge bg-info">{{ s.get_tipo_display }}</span></td>
+                    <td>{{ s.colaborador.nome }}</td>
+                    <td>
+                        {% if s.status == 'pendente' %}
+                            <span class="badge bg-warning">Pendente</span>
+                        {% elif s.status == 'aprovada' %}
+                            <span class="badge bg-success">Aprovada</span>
+                        {% else %}
+                            <span class="badge bg-danger">Rejeitada</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.data_resposta %}
+                            {{ s.data_resposta|date:"d/m/Y H:i" }}
+                            {% if s.status == 'rejeitada' and s.justificativa_rejeicao %}
+                                <br><small class="text-muted">{{ s.justificativa_rejeicao }}</small>
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Você ainda não tem solicitações.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

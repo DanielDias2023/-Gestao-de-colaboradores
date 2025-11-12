@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastro de EPIs{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-shield-check me-2"></i>Gestão de EPIs</h2>
+            <p class="text-muted">Equipamentos de Proteção Individual</p>
+        </div>
+    </div>
+
+    {% if user.is_staff or user.is_superuser %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Cadastrar Novo EPI</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Colaborador</label>
+                        <select name="colaborador" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for c in colaboradores %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Nome do EPI</label>
+                        <input type="text" name="nome_epi" class="form-control" required placeholder="Ex: Capacete">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Data Entrega</label>
+                        <input type="date" name="data_entrega" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Validade</label>
+                        <input type="date" name="validade" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-2"></i>Salvar EPI</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Lista de EPIs -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>EPIs Cadastrados</h5>
+            <span class="badge bg-primary">{{ epis|length }} itens</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-shield me-1"></i>Nome do EPI</th>
+                            <th><i class="bi bi-person me-1"></i>Colaborador</th>
+                            <th><i class="bi bi-calendar me-1"></i>Data Entrega</th>
+                            <th><i class="bi bi-clock me-1"></i>Validade</th>
+                            {% if user.is_staff or user.is_superuser %}<th class="text-center"><i class="bi bi-gear me-1"></i>Ações</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if epis %}
+                            {% for e in epis %}
+                            <tr>
+                                <td>{{ e.nome_epi }}</td>
+                                <td>{{ e.colaborador.nome }}</td>
+                                <td>{{ e.data_entrega|date:"d/m/Y" }}</td>
+                                <td>{{ e.validade|date:"d/m/Y" }}</td>
+                                {% if user.is_staff or user.is_superuser %}
+                                <td class="text-center">
+                                    <a href="{% url 'editar_epi' e.id %}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="bi bi-pencil"></i></a>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="{% if user.is_staff or user.is_superuser %}5{% else %}4{% endif %}" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                                Nenhum EPI cadastrado ainda
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Define data atual como padrão
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.querySelector('input[name="data_retirada"]');
+    if (dateInput && !dateInput.value) {
+        dateInput.valueAsDate = new Date();
+    }
+});
+</script>
+{% endblock %}

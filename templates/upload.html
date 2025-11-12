@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Enviar Documento{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Novo Documento (URL ou Arquivo)</h2>
+  <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">{{ form.titulo.label_tag }}{{ form.titulo }}</div>
+      <div class="col-md-6">{{ form.tipo.label_tag }}{{ form.tipo }}</div>
+      <div class="col-md-6">{{ form.colaborador.label_tag }}{{ form.colaborador }}</div>
+      <div class="col-md-6">{{ form.arquivo.label_tag }}{{ form.arquivo }}<small class="text-muted d-block">{{ form.arquivo.help_text }}</small></div>
+      <div class="col-md-6">{{ form.arquivo_upload.label_tag }}{{ form.arquivo_upload }}<small class="text-muted d-block">{{ form.arquivo_upload.help_text }}</small></div>
+    </div>
+    <div class="mt-3">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Salvar</button>
+      <a href="{% url 'lista_documentos' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

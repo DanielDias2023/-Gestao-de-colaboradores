@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastro de Exames e Certificações{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <h2 class="mb-4">Cadastro de Exames e Certificações</h2>
+
+    <!-- Formulário de Cadastro de Exame/Certificação -->
+    <form class="card p-4 mb-5">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Tipo de Exame ou Certificação</label>
+                <input type="text" class="form-control" placeholder="Ex: ASO, NR-35, NR-18, etc.">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Colaborador</label>
+                <input type="text" class="form-control" placeholder="Nome do colaborador">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Data de Emissão</label>
+                <input type="date" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Data de Vencimento</label>
+                <input type="date" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select class="form-select">
+                    <option>Ativo</option>
+                    <option>Vencido</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3">
+            <button class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Rejeitar Solicitação - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Rejeitar Solicitação</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Detalhes da Solicitação</h5>
+            <ul class="list-unstyled">
+                <li><strong>Tipo:</strong> {{ solicitacao.get_tipo_display }}</li>
+                <li><strong>Colaborador:</strong> {{ solicitacao.colaborador.nome }}</li>
+                <li><strong>Solicitante:</strong> {{ solicitacao.solicitante.username }}</li>
+                <li><strong>Data:</strong> {{ solicitacao.data_solicitacao|date:"d/m/Y H:i" }}</li>
+                {% if solicitacao.observacoes %}
+                <li><strong>Observações:</strong> {{ solicitacao.observacoes }}</li>
+                {% endif %}
+            </ul>
+            
+            <hr>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Justificativa da Rejeição</label>
+                    <textarea name="justificativa" class="form-control" rows="4" required 
+                              placeholder="Explique o motivo da rejeição..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-x-circle me-1"></i>Confirmar Rejeição
+                </button>
+                <a href="{% url 'lista_solicitacoes' %}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

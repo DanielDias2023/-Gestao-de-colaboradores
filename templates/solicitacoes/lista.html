@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitações - Gestão de Colaboradores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Gerenciar Solicitações</h2>
+    
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a class="nav-link {% if status_filtro == 'pendente' %}active{% endif %}" href="?status=pendente">
+                Pendentes
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filtro == 'aprovada' %}active{% endif %}" href="?status=aprovada">
+                Aprovadas
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filtro == 'rejeitada' %}active{% endif %}" href="?status=rejeitada">
+                Rejeitadas
+            </a>
+        </li>
+    </ul>
+    
+    {% if solicitacoes %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Colaborador</th>
+                    <th>Solicitante</th>
+                    <th>Detalhes</th>
+                    <th>Status</th>
+                    {% if status_filtro == 'pendente' %}
+                    <th class="text-end">Ações</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in solicitacoes %}
+                <tr>
+                    <td>{{ s.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                    <td><span class="badge bg-info">{{ s.get_tipo_display }}</span></td>
+                    <td>{{ s.colaborador.nome }}</td>
+                    <td>{{ s.solicitante.username }}</td>
+                    <td>
+                        {% if s.tipo == 'treinamento' %}
+                            {{ s.nome_treinamento }}
+                        {% elif s.tipo == 'exame' %}
+                            {{ s.tipo_exame }}
+                        {% elif s.tipo == 'epi' %}
+                            {{ s.nome_epi }}
+                        {% endif %}
+                        {% if s.observacoes %}
+                            <br><small class="text-muted">{{ s.observacoes|truncatewords:10 }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.status == 'pendente' %}
+                            <span class="badge bg-warning">Pendente</span>
+                        {% elif s.status == 'aprovada' %}
+                            <span class="badge bg-success">Aprovada</span>
+                        {% else %}
+                            <span class="badge bg-danger">Rejeitada</span>
+                        {% endif %}
+                    </td>
+                    {% if status_filtro == 'pendente' %}
+                    <td class="text-end">
+                        <a href="{% url 'aprovar_solicitacao' s.pk %}" class="btn btn-sm btn-success" 
+                           onclick="return confirm('Aprovar esta solicitação?')">
+                            <i class="bi bi-check-circle me-1"></i>Aprovar
+                        </a>
+                        <a href="{% url 'rejeitar_solicitacao' s.pk %}" class="btn btn-sm btn-danger">
+                            <i class="bi bi-x-circle me-1"></i>Rejeitar
+                        </a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Nenhuma solicitação {{ status_filtro }}.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
